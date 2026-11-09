@@ -1,0 +1,125 @@
+{{- /*
+  layouts/retrograde/single.html
+  行星逆行倒计时 —— 嵌入主题正文区的内容模块
+
+  设计要点：
+  · 只输出 {{ define "main" }}，不写 <html>/<head>/<body>，
+    因此完全继承主题的 baseof.html：导航菜单、侧边栏、页脚、面包屑、
+    主题的深色模式按钮、返回顶部等等，全部保留。
+  · 样式全部作用域化到 .retro，不会污染主题的其它页面。
+  · 宽度默认突破主题正文容器（最宽 1160px），可用 --retro-max 调整。
+  · 深浅色跟随主题，不自己存偏好。
+
+  如果你的主题用的不是 "main" 这个 block 名，把下面的 main 换成对应名字即可
+  （少数主题用 "content" 或 "body"）。
+*/ -}}
+
+{{ define "main" }}
+{{- $data := .Resources.Get "retrograde.json" -}}
+{{- $css := resources.Get "retrograde/css/retrograde.css" | minify | fingerprint "sha256" -}}
+{{- $js  := resources.Get "retrograde/js/retrograde.js"  | minify | fingerprint "sha256" -}}
+
+<div class="retro" id="retro" data-state="loading" data-mode="light"
+     {{ with $data }}data-retro-data="{{ .RelPermalink }}"{{ else }}{{ errorf "模板 layouts/retrograde/single.html：找不到 page resource「retrograde.json」，请把它和 index.md 放在 content/retrograde/ 同一目录下" }}{{ end }}>
+
+  <div class="grain"></div>
+
+  <div class="wrap">
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero__left">
+        <p class="eyebrow" id="today">正在读取星历</p>
+        <h1 id="headline">行星逆行倒计时</h1>
+        <p class="lede" id="lede">正在载入逆行数据，请稍候…</p>
+        <div class="metas" id="metas"></div>
+      </div>
+      <div class="hero__right">
+        <div class="dial" id="dial">
+          <div class="dial__core"><b id="dialNum">—</b><span id="dialLabel">逆行中</span></div>
+        </div>
+        <div class="legend" id="legend"></div>
+      </div>
+    </section>
+
+    <!-- 01 正在逆行 -->
+    <section class="block">
+      <div class="sec-head">
+        <span class="num">01</span><h2>正在逆行</h2><span class="rule"></span><span class="meta">now</span>
+      </div>
+      <div class="cards" id="cards"></div>
+    </section>
+
+    <!-- 02 即将逆行 -->
+    <section class="block">
+      <div class="sec-head">
+        <span class="num">02</span><h2>即将逆行</h2><span class="rule"></span><span class="meta">upcoming</span>
+      </div>
+      <div class="rows" id="rows"></div>
+    </section>
+
+    <!-- 03 时间轴 -->
+    <section class="block">
+      <div class="sec-head">
+        <span class="num">03</span><h2>逆行时间轴</h2><span class="rule"></span><span class="meta">timeline</span>
+      </div>
+      <div class="tl-head">
+        <div class="year-ctl">
+          <button class="nav" id="prevY" aria-label="上一年">‹</button>
+          <span class="y" id="yearLabel">—</span>
+          <button class="nav" id="nextY" aria-label="下一年">›</button>
+          <button class="today-btn" id="toNow">回到今年</button>
+        </div>
+        <div class="tl-foot" style="margin:0">
+          <span id="yearStat"></span>
+        </div>
+      </div>
+      <div class="tl" id="tl">
+        <div class="tl-months" id="months"></div>
+        <div class="tl-lanes" id="lanesWrap">
+          <div class="tl-grid" id="grid"></div>
+          <div id="lanes"></div>
+        </div>
+      </div>
+      <div class="tl-foot">
+        <span>横条 = 逆行区间 · 金色竖线 = 今天 · 悬停查看精确起止（UTC）</span>
+        <span id="rangeInfo"></span>
+      </div>
+    </section>
+
+    <!-- 关于：在 index.md 正文里写 Markdown -->
+    {{ with .Content }}
+    <section class="about" aria-label="关于行星逆行">
+      <h2>关于逆行</h2>
+      <div class="about__body">{{ . }}</div>
+    </section>
+    {{ end }}
+
+  </div>
+
+  {{/* 结构化数据：放在正文里同样能被搜索引擎读取 */}}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "{{ .Title }}",
+    "description": "{{ .Description }}",
+    "url": "{{ .Permalink }}",
+    "applicationCategory": "LifestyleApplication",
+    "operatingSystem": "Any",
+    "inLanguage": "{{ .Site.Language.Lang | default "zh-CN" }}",
+    "isAccessibleForFree": true
+  }
+  </script>
+</div>
+
+{{/* 样式与脚本：放在 main 内是因为 define 块只能向主题的 main 区域输出内容。
+     数据是异步 fetch 的，CSS 一定先于内容就绪，所以不会有样式闪烁。 */}}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}" crossorigin="anonymous">
+<script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" crossorigin="anonymous" defer></script>
+
+<noscript>
+  <p style="font-size:13px;line-height:2">本页的逆行倒计时与时间轴需要启用 JavaScript 才能显示。行星逆行时间表（水星、金星、火星、木星、土星、天王星、海王星、冥王星）覆盖 2025–2501 年，所有起止时间均为 UTC。</p>
+</noscript>
+
+{{ end }}

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-retrograde" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <path d="M19.45 16.3A8.6 8.6 0 1 1 19.45 7.7"/>
+  <path fill="currentColor" stroke="none" d="M21.85 12.14L21.41 17.9L17.08 15.4Z"/>
+  <circle cx="12" cy="12" r="3.1" fill="currentColor" stroke="none"/>
+</svg>

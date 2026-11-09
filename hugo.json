@@ -60,6 +60,16 @@
             }
          },
          {
+            "identifier": "retrograde",
+            "name": "逆行时间表",
+            "url": "/retrograde",
+            "weight": -55,
+            "params": {
+               "icon": "retrograde",
+               "newTab": false
+            }
+         },
+         {
             "identifier": "zhouyibot",
             "name": "周易bot",
             "url": "https://zhouyi.bot/",
